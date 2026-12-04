@@ -101,6 +101,9 @@ Testato su emulatore **Android 14** (immagine Google APIs x86_64 con traduzione 
 .\scripts\build.ps1 -Apkm .\input\flow.apkm
 ```
 
+> Se PowerShell blocca gli script (execution policy), usa:
+> `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build.ps1 -Apkm .\input\flow.apkm`.
+
 Lo script esegue: estrazione split → merge universale con APKEditor → decode con apktool → patch di manifest e risorse → compilazione Java (`javac --release 8`) → dex con d8 → build APK → iniezione di `classes5.dex` e degli asset Flutter → zipalign → firma → verifica. L'APK finale finisce in `dist/`.
 
 Variabili opzionali: `JAVA_HOME`, `ANDROID_HOME`/`ANDROID_SDK_ROOT`, `PYTHON`, `FLOWAI_KS_PASS`. Se non sono impostate, lo script cerca Android Studio JBR e `%LOCALAPPDATA%\Android\Sdk`.
