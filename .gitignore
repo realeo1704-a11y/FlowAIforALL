@@ -1,0 +1,16 @@
+# intermedi di build
+work/
+input/
+tools/
+
+# APK e firme (vanno nella Release, non nel repo)
+dist/*.apk
+dist/*.idsig
+
+# log e file locali
+*.log
+*.apkm
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

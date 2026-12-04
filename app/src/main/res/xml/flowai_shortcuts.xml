@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/flowai_shortcut"
+        android:shortcutId="flowai_add_ai"
+        android:shortcutLongLabel="@string/flowai_shortcut_long"
+        android:shortcutShortLabel="@string/flowai_shortcut_short">
+        <intent
+            android:action="com.flowai.hub.OPEN_SETTINGS"
+            android:targetClass="com.flowai.hub.FlowMainActivity"
+            android:targetPackage="com.google.android.apps.labs.whisk" />
+    </shortcut>
+</shortcuts>

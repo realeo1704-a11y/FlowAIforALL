@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flowai_app_name" translatable="false">Flow AI for ALL</string>
+    <string name="flowai_shortcut_short">Aggiungi la tua AI</string>
+    <string name="flowai_shortcut_long">Aggiungi la tua AI (ChatGPT · Claude · DeepAI)</string>
+</resources>
