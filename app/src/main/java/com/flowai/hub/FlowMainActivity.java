@@ -102,7 +102,8 @@ public class FlowMainActivity extends com.google.android.apps.labs.whisk.MainAct
             FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT);
-            params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            params.gravity = Gravity.BOTTOM | Gravity.START;
+            params.leftMargin = dp(20);
             params.bottomMargin = navigationBarHeight() + dp(10);
             decor.addView(link, params);
         } catch (Throwable ignored) {

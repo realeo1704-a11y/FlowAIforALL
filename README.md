@@ -4,7 +4,7 @@ Mod Android **non ufficiale** di Flow (l'app di generazione immagini/video di Go
 
 > Nessuna pubblicità aggiunta. Nessun account nostro. Nessun server nostro.
 
-**Download APK:** [FlowAIForALL-1.633.1](https://github.com/realeo1704-a11y/FlowAIforALL/releases/tag/v1.633.1) · Android 10+ · arm64-v8a
+**Download APK:** [FlowAIForALL-1.633.2](https://github.com/realeo1704-a11y/FlowAIforALL/releases/tag/v1.633.2) · Android 10+ · arm64-v8a
 
 ![Home di Flow con il link Impostazioni AI](docs/flow-footer.png)
 
@@ -32,7 +32,7 @@ Mod Android **non ufficiale** di Flow (l'app di generazione immagini/video di Go
 
 ## Installazione
 
-1. Scarica `FlowAIForALL-1.633.1-universal.apk` dalla sezione **Releases**.
+1. Scarica `FlowAIForALL-1.633.2-universal.apk` dalla sezione **Releases**.
 2. Se hai già installato **Flow** ufficiale, **disinstallalo**: questo APK ha la stessa `package` (`com.google.android.apps.labs.whisk`) ma una firma diversa, quindi Android rifiuta l'aggiornamento. La disinstallazione cancella i dati locali dell'app ufficiale, non i tuoi progetti lato server.
 3. Apri l'APK e consenti l'installazione da questa fonte.
 4. Apri l'app: vedrai la home di Flow con il link **Impostazioni AI** in basso. In alternativa tieni premuta l'icona e scegli **Aggiungi la tua AI**.
