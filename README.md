@@ -4,20 +4,20 @@ Mod Android **non ufficiale** di Flow (l'app di generazione immagini/video di Go
 
 > Nessuna pubblicità aggiunta. Nessun account nostro. Nessun server nostro.
 
-**Download APK:** [FlowAIForALL-1.633.0](https://github.com/realeo1704-a11y/FlowAIforALL/releases/latest) · Android 10+ · arm64-v8a
+**Download APK:** [FlowAIForALL-1.633.1](https://github.com/realeo1704-a11y/FlowAIforALL/releases/tag/v1.633.1) · Android 10+ · arm64-v8a
 
-![Home di Flow con il pulsante AI](docs/flow-home.png)
+![Home di Flow con il link Impostazioni AI](docs/flow-footer.png)
 
 ## Cosa aggiunge
 
-- **Pulsante AI** viola flottante sopra l'interfaccia di Flow: trascinabile, posizione memorizzata, si nasconde dalla schermata AI.
+- **Link discreto "Impostazioni AI"** in fondo alla home, scritto con **Google Sans** e senza sfondo: niente pulsante flottante né chip "AI".
 - **Scorciatoia "Aggiungi la tua AI"**: pressione lunga sull'icona dell'app (o `am start -a com.flowai.hub.OPEN_SETTINGS`).
 - **Tre provider**: ChatGPT (OpenAI), Claude (Anthropic), DeepAI.
 - **Rilevamento automatico dei modelli** con la tua chiave (niente liste hardcoded: l'app interroga l'API).
-- **Generazione** in base a ciò che il provider supporta: Immagine, Video, Testo.
+- **Test di generazione** in base a ciò che il provider supporta: Immagine, Video, Testo. È un fallback separato: Flow non accetta provider esterni nel suo selettore.
 - Il **modello compare sotto il risultato** e viene scritto nella descrizione del file salvato (`Pictures/FlowAI`, `Movies/FlowAI`).
 - **Chiavi cifrate** con Android Keystore (AES-256-GCM), solo sul dispositivo.
-- Interfaccia in italiano, tema scuro ispirato a Morphe, nessun banner e nessun popup pubblicitario.
+- Interfaccia in italiano con **Google Sans**, colori scuri di Flow e blu Google: nessun tema viola separato, nessun banner e nessun popup pubblicitario.
 
 | | |
 |---|---|
@@ -32,16 +32,16 @@ Mod Android **non ufficiale** di Flow (l'app di generazione immagini/video di Go
 
 ## Installazione
 
-1. Scarica `FlowAIForALL-1.633.0-universal.apk` dalla sezione **Releases**.
+1. Scarica `FlowAIForALL-1.633.1-universal.apk` dalla sezione **Releases**.
 2. Se hai già installato **Flow** ufficiale, **disinstallalo**: questo APK ha la stessa `package` (`com.google.android.apps.labs.whisk`) ma una firma diversa, quindi Android rifiuta l'aggiornamento. La disinstallazione cancella i dati locali dell'app ufficiale, non i tuoi progetti lato server.
 3. Apri l'APK e consenti l'installazione da questa fonte.
-4. Apri l'app: vedrai la home di Flow con il pulsante **AI** a destra. In alternativa tieni premuta l'icona e scegli **Aggiungi la tua AI**.
+4. Apri l'app: vedrai la home di Flow con il link **Impostazioni AI** in basso. In alternativa tieni premuta l'icona e scegli **Aggiungi la tua AI**.
 
 > L'APK è firmato solo con schema **v3** (Android 10+): è corretto per il `minSdk` 29 e non va installato su Android 9 o precedenti.
 
 ## Primo utilizzo
 
-1. Tocca **AI** (o la scorciatoia).
+1. Tocca **Impostazioni AI** in basso (o la scorciatoia).
 2. Scegli il provider: **ChatGPT**, **Claude** o **DeepAI**.
 3. Incolla la API key e tocca **Rileva modelli**.
 4. Scegli il modello dal riquadro **Modello**.
@@ -73,6 +73,17 @@ Questo APK è **ri-firmato** con una chiave nostra. Google OAuth lega il client 
 
 Conseguenza pratica: la home di Flow si apre e il modulo AI funziona, ma le funzioni che richiedono l'account Google (generazione Flow, progetti cloud) non saranno disponibili in questa build. Se ti serve Flow completo con account Google, usa l'app ufficiale: questo progetto serve ad aggiungere **la tua AI** senza ads e senza account.
 
+## Perché i modelli non compaiono dentro Flow
+
+La richiesta era: aprire le Impostazioni di Flow, trovare una voce AI, e nel selettore modelli vedere i miei modelli sotto Nano Banana. Non è stato possibile, e non per mancanza di tentativi:
+
+- Flow è **Flutter AOT**: Impostazioni e selettore modelli sono codice Dart compilato in `libwhisk_prod_android_library_flutter_artifacts.so`, non XML/smali come YouTube. Non esiste una riga `Preference` da aggiungere.
+- La creazione di Flow passa dal **backend Google** e richiede il login. I modelli disponibili (Nano Banana, Veo, Imagen) sono decisi dal server, non dall'app.
+- L'APK è rifirmato: Google OAuth lega il client alla firma originale; MicroG non cambia la firma lato server. Senza login, Impostazioni e Crea non si aprono.
+- Anche un overlay sopra il Flow ufficiale potrebbe disegnare una voce, ma non può far generare a Flow con ChatGPT/Claude/DeepAI: quel selettore chiama il backend Google.
+
+Quindi il modulo AI resta **separato** dalla creazione di Flow: configura i provider, rileva i modelli e permette di provarli. Un'eventuale app companion può aggiungere una scorciatoia, non cambiare il backend di Flow.
+
 ## Privacy
 
 - Nessun analytics o crash reporter aggiunto dal mod.
@@ -81,7 +92,7 @@ Conseguenza pratica: la home di Flow si apre e il modulo AI funziona, ma le funz
 
 ## Test
 
-Testato su emulatore **Android 14** (immagine Google APIs x86_64 con traduzione ARM64): avvio dell'app, pulsante AI, schermata AI, cambio provider, dialogo guida, rilevamento modelli (risposta 401 con chiave finta), trascinamento e persistenza del pulsante, toggle di visibilità, scorciatoia tramite alias. Non è stato possibile testare su un telefono fisico arm64: se trovi un problema, apri una issue con `adb logcat`.
+Testato su emulatore **Android 14** (immagine Google APIs x86_64 con traduzione ARM64): avvio dell'app, link **Impostazioni AI** in basso, schermata AI con Google Sans, cambio provider, dialogo guida, rilevamento modelli (risposta 401 con chiave finta), scorciatoia tramite alias. Non è stato possibile testare su un telefono fisico arm64: se trovi un problema, apri una issue con `adb logcat`.
 
 ## Build da sorgente
 
@@ -131,7 +142,7 @@ docs/                               screenshot
 - Il manifest originale viene modificato: la `MainActivity` diventa `com.flowai.hub.FlowMainActivity`; un `activity-alias` con il nome originale `com.google.android.apps.labs.whisk.MainActivity` resta per gli intent interni e le notifiche.
 - Vengono aggiunti `com.flowai.hub.AiSettingsActivity` (non esportata) e il meta-data delle scorciatoie statiche.
 - Il codice Java è compilato con `--release 8`, dexato con d8 e aggiunto come `classes5.dex`: l'app è multidex nativa (minSdk 29).
-- `FlowMainActivity` estende la MainActivity originale e in `onPostResume` monta il chip sul `DecorView`; `onCreate` è `final` nella classe originale, quindi niente override.
+- `FlowMainActivity` estende la MainActivity originale e in `onPostResume` monta un piccolo link testuale sul `DecorView`; `onCreate` è `final` nella classe originale, quindi niente override.
 - Gli asset Flutter vengono ripristinati perché apktool li salta con `--no-assets`.
 
 ## Disclaimer legale

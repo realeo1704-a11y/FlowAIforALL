@@ -17,6 +17,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.method.PasswordTransformationMethod;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -43,16 +44,16 @@ import java.util.Map;
  */
 public class AiSettingsActivity extends Activity {
 
-    private static final int BG = 0xFF0B0B10;
-    private static final int CARD = 0xFF15151D;
-    private static final int CARD_2 = 0xFF1C1C26;
-    private static final int STROKE = 0xFF2A2A38;
-    private static final int TEXT = 0xFFF5F5FA;
-    private static final int MUTED = 0xFF9A9AAE;
-    private static final int ACCENT = 0xFF8B5CF6;
-    private static final int CYAN = 0xFF22D3EE;
-    private static final int OK = 0xFF34D399;
-    private static final int ERR = 0xFFFB7185;
+    private static final int BG = 0xFF131314;
+    private static final int CARD = 0xFF1F1F1F;
+    private static final int CARD_2 = 0xFF282A2C;
+    private static final int STROKE = 0xFF3C4043;
+    private static final int TEXT = 0xFFE8EAED;
+    private static final int MUTED = 0xFF9AA0A6;
+    private static final int ACCENT = 0xFF1A73E8;
+    private static final int CYAN = 0xFF8AB4F8;
+    private static final int OK = 0xFF81C995;
+    private static final int ERR = 0xFFF28B82;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<String, TextView> providerChips = new HashMap<>();
@@ -80,12 +81,24 @@ public class AiSettingsActivity extends Activity {
     private ImageView imageResult;
     private LinearLayout resultCard;
     private Uri lastMediaUri;
+    private Typeface sans;
+    private Typeface sansMedium;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         store = new AiStore(this);
         provider = store.selectedProvider();
+
+        try {
+            sans = Typeface.createFromAsset(getAssets(),
+                    "whisk_prod.assets/GoogleSans-Regular.nohints.ttf");
+            sansMedium = Typeface.createFromAsset(getAssets(),
+                    "whisk_prod.assets/GoogleSans-Medium.nohints.ttf");
+        } catch (Throwable ignored) {
+            sans = Typeface.SANS_SERIF;
+            sansMedium = Typeface.create(sans, Typeface.BOLD);
+        }
 
         Window window = getWindow();
         window.setStatusBarColor(BG);
@@ -111,32 +124,32 @@ public class AiSettingsActivity extends Activity {
         scroll.addView(root, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // Hero
-        LinearLayout hero = new LinearLayout(this);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable heroBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF2A1B50, 0xFF15122A, 0xFF0F2430});
-        heroBg.setCornerRadius(dp(24));
-        heroBg.setStroke(dp(1), 0xFF3B2E66);
-        hero.setBackground(heroBg);
-        hero.setPadding(dp(20), dp(20), dp(20), dp(20));
+        // Native-style toolbar: same font and flat background as Flow's settings.
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setOrientation(LinearLayout.HORIZONTAL);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView eyebrow = text("FLOW AI  ·  MODULO NATIVO", 10, 0xFFB9A7FF, true);
-        eyebrow.setLetterSpacing(0.18f);
-        hero.addView(eyebrow);
+        TextView back = text("\u2190", 24, TEXT, false);
+        back.setContentDescription("Indietro");
+        back.setPadding(dp(2), dp(2), dp(14), dp(2));
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        toolbar.addView(back);
 
-        TextView title = text("Aggiungi la tua AI", 28, TEXT, true);
-        title.setPadding(0, dp(6), 0, 0);
-        hero.addView(title);
+        TextView title = text("Aggiungi la tua AI", 22, TEXT, true);
+        toolbar.addView(title, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        root.addView(toolbar);
 
-        TextView subtitle = text("Collega ChatGPT, Claude o DeepAI. Le chiavi restano sul telefono, cifrate con Android Keystore.",
-                13, 0xFFB7B7C8, false);
-        subtitle.setPadding(0, dp(8), 0, 0);
-        subtitle.setLineSpacing(dp(3), 1f);
-        hero.addView(subtitle);
-
-        root.addView(hero, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView subtitle = text("ChatGPT, Claude o DeepAI. Le chiavi restano sul telefono, cifrate con Android Keystore.",
+                13, MUTED, false);
+        subtitle.setPadding(dp(2), dp(8), 0, 0);
+        subtitle.setLineSpacing(dp(2), 1f);
+        root.addView(subtitle);
 
         // Provider
         root.addView(sectionLabel("PROVIDER"), lpTop(22));
@@ -163,6 +176,10 @@ public class AiSettingsActivity extends Activity {
 
         // Key
         root.addView(sectionLabel("API KEY"), lpTop(22));
+        TextView keyHelp = text("Incolla qui la chiave API", 12, MUTED, false);
+        keyHelp.setPadding(0, dp(6), 0, 0);
+        root.addView(keyHelp);
+
         LinearLayout keyBox = new LinearLayout(this);
         keyBox.setOrientation(LinearLayout.HORIZONTAL);
         keyBox.setGravity(Gravity.CENTER_VERTICAL);
@@ -172,12 +189,14 @@ public class AiSettingsActivity extends Activity {
         keyInput = new EditText(this);
         keyInput.setSingleLine(true);
         keyInput.setTextColor(TEXT);
-        keyInput.setHintTextColor(0xFF6E6E82);
+        keyInput.setHintTextColor(0xFF80868B);
         keyInput.setTextSize(14);
-        keyInput.setTypeface(Typeface.MONOSPACE);
+        keyInput.setTypeface(sans);
         keyInput.setBackground(null);
         keyInput.setPadding(0, dp(12), 0, dp(12));
-        keyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        keyInput.setInputType(InputType.TYPE_CLASS_TEXT);
+        keyInput.setTransformationMethod(PasswordTransformationMethod.getInstance());
+        keyInput.setTypeface(sans);
         keyBox.addView(keyInput, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -187,13 +206,14 @@ public class AiSettingsActivity extends Activity {
         reveal.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if ((keyInput.getInputType() & InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0) {
-                    keyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                if (keyInput.getTransformationMethod() instanceof PasswordTransformationMethod) {
+                    keyInput.setTransformationMethod(null);
                     reveal.setText("NASCONDI");
                 } else {
-                    keyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                    keyInput.setTransformationMethod(PasswordTransformationMethod.getInstance());
                     reveal.setText("MOSTRA");
                 }
+                keyInput.setTypeface(sans);
                 keyInput.setSelection(keyInput.getText().length());
             }
         });
@@ -257,9 +277,10 @@ public class AiSettingsActivity extends Activity {
 
         promptInput = new EditText(this);
         promptInput.setHint("Descrivi il video o l'immagine che vuoi creare…");
-        promptInput.setHintTextColor(0xFF6E6E82);
+        promptInput.setHintTextColor(0xFF80868B);
         promptInput.setTextColor(TEXT);
         promptInput.setTextSize(14);
+        promptInput.setTypeface(sans);
         promptInput.setGravity(Gravity.TOP | Gravity.START);
         promptInput.setMinLines(3);
         promptInput.setMaxLines(8);
@@ -315,7 +336,7 @@ public class AiSettingsActivity extends Activity {
         textResult.setTextIsSelectable(true);
         resultCard.addView(textResult);
 
-        openVideoBtn = pill("Apri il video", 0xFF1F2937, TEXT, false);
+        openVideoBtn = pill("Apri il video", CARD_2, TEXT, false);
         openVideoBtn.setVisibility(View.GONE);
         openVideoBtn.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -346,7 +367,7 @@ public class AiSettingsActivity extends Activity {
         TextView footer = text("Flow AI for ALL è un progetto amatoriale non affiliato a Google, OpenAI, Anthropic o DeepAI. "
                 + "Il modello usato viene scritto nella descrizione del file salvato in Galleria.\n\n"
                 + "Le chiavi sono salvate solo su questo dispositivo e non vengono inviate a nessun server nostro.",
-                11, 0xFF7C7C90, false);
+                11, MUTED, false);
         footer.setPadding(0, dp(18), 0, 0);
         footer.setLineSpacing(dp(2), 1f);
         root.addView(footer);
@@ -377,11 +398,11 @@ public class AiSettingsActivity extends Activity {
     private void setMode(String value, boolean announce) {
         mode = value;
         modeVideo.setBackground(AiProviders.KIND_VIDEO.equals(value)
-                ? rounded(0xFF2E2350, 14, 1, ACCENT) : rounded(CARD, 14, 1, STROKE));
+                ? rounded(0xFF1A73E8, 14, 1, ACCENT) : rounded(CARD, 14, 1, STROKE));
         modeImage.setBackground(AiProviders.KIND_IMAGE.equals(value)
-                ? rounded(0xFF2E2350, 14, 1, ACCENT) : rounded(CARD, 14, 1, STROKE));
+                ? rounded(0xFF1A73E8, 14, 1, ACCENT) : rounded(CARD, 14, 1, STROKE));
         modeText.setBackground(AiProviders.KIND_TEXT.equals(value)
-                ? rounded(0xFF2E2350, 14, 1, ACCENT) : rounded(CARD, 14, 1, STROKE));
+                ? rounded(0xFF1A73E8, 14, 1, ACCENT) : rounded(CARD, 14, 1, STROKE));
         modeVideo.setTextColor(AiProviders.KIND_VIDEO.equals(value) ? TEXT : MUTED);
         modeImage.setTextColor(AiProviders.KIND_IMAGE.equals(value) ? TEXT : MUTED);
         modeText.setTextColor(AiProviders.KIND_TEXT.equals(value) ? TEXT : MUTED);
@@ -405,7 +426,7 @@ public class AiSettingsActivity extends Activity {
         }
         String key = store.apiKey(p);
         keyInput.setText(key);
-        keyInput.setHint(AiStore.keyHint(p));
+        keyInput.setHint(null);
         models = AiProviders.parseCached(store.modelsCache(p));
         selectedModel = store.model(p);
         if (!models.isEmpty() && (TextUtils.isEmpty(selectedModel) || !models.contains(selectedModel))) {
@@ -686,7 +707,7 @@ public class AiSettingsActivity extends Activity {
     }
 
     private TextView sectionLabel(String value) {
-        TextView label = text(value, 10, 0xFF8A8AA0, true);
+        TextView label = text(value, 10, 0xFF9AA0A6, true);
         label.setLetterSpacing(0.16f);
         return label;
     }
@@ -703,7 +724,7 @@ public class AiSettingsActivity extends Activity {
         view.setText(value);
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         view.setTextColor(color);
-        if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
+        view.setTypeface(bold ? sansMedium : sans);
         return view;
     }
 
